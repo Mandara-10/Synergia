@@ -1,4 +1,3 @@
-const e = require('express');
 const express = require('express')
 
 
@@ -114,8 +113,68 @@ app.post('/registration',
     }
 )
 
+let bookings = [
+  {
+    id: 1,
+    participantName: "suma",
+    email: "suma@gmail.com",
+    phone: "1234567890",
+    eventName: "Aerophilia",
+    registrationDate: new Date().toISOString()
+  },
+  {
+    id: 2,
+    participantName: "suresh",
+    email: "suresh@gmail.com",
+    phone: "0987654321",
+    eventName: "code blaze",
+    registrationDate: new Date().toISOString()
+  }
+];
 
+app.get('/api/bookings', (req, res) => {
+  res.json(bookings);
+});
 
+app.post('/api/bookings', (req, res) => {
+  const newBooking = req.body;
+  newBooking.id = bookings.length + 1;
+  bookings.push(newBooking);
+  res.status(201).json(newBooking);
+});
+
+app.get('/api/bookings/:id', (req, res) => {
+  const bookingId = parseInt(req.params.id);
+  const booking = bookings.find(b => b.id === bookingId);
+  if (booking) {
+    res.json(booking);
+  } else {
+    res.status(404).json({ message: "Booking not found" });
+  }
+});
+
+app.put('/api/bookings/:id', (req, res) => {
+  const bookingId = parseInt(req.params.id);
+  const bookingIndex = bookings.findIndex(b => b.id === bookingId);
+  if (bookingIndex !== -1) {
+    const updatedBooking = { ...bookings[bookingIndex], ...req.body };
+    bookings[bookingIndex] = updatedBooking;
+    res.json(updatedBooking);
+  } else {
+    res.status(404).json({ message: "Booking not found" });
+  }
+});
+
+app.delete('/api/bookings/:id', (req, res) => {
+  const bookingId = parseInt(req.params.id);
+  const bookingIndex = bookings.findIndex(b => b.id === bookingId);
+  if (bookingIndex !== -1) {
+    bookings.splice(bookingIndex, 1);
+    res.status(204).send();
+  } else {
+    res.status(404).json({ message: "Booking not found" });
+  }
+});
 
 app.listen(3000,()=>{
     console.log("i have port 3000")
